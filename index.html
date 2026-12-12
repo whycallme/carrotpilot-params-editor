@@ -1051,12 +1051,13 @@ function hEntDates(e){const t=hTarget();return hDates(e.src,e.mtime||(t&&t.name=
 function hEntryHTML(e,prev){
   const ed=hEdit.has(e.id),n=e.changes.length;
   let h='<div class="hent'+(e.base?' base':'')+(ed?' editing':'')+'" id="he-'+esc(e.id)+'" data-id="'+esc(e.id)+'"><div class="heh">';
-  if(ed)h+='<div class="hrow hdrow edrow"><label>날짜 <input type="datetime-local" class="ed-date" value="'+esc(e.date||'')+'"></label><span class="hdopts">'+hEntDates(e).opts.map((o,i)=>'<button data-a="dt" data-i="'+i+'">'+esc(o.l)+'</button>').join('')+'</span></div><input type="text" class="ed-title" value="'+esc(e.title||'')+'" placeholder="한 줄 요약 (비우면 자동: '+esc(e.base?'시작점':hAuto(e.changes))+')">';
-  else h+='<span class="hdt">'+esc(hFmt(e.date))+'</span>'+(e.base&&(e.title||'').trim()?'<span class="stb same">시작점</span>':'')+'<b class="htt'+((e.title||'').trim()?'':' auto')+'">'+esc(hTitleOf(e))+'</b>';
-  h+='<span class="hcnt">'+(e.base?'기본값과 다름 ':'변경 ')+n+'</span><span class="hact">'
+  const ca='<span class="hcnt">'+(e.base?'기본값과 다름 ':'변경 ')+n+'</span><span class="hact">'
     +(ed?'<button data-a="done" class="pri">완료</button>':'<button data-a="edit" title="날짜·요약·메모 수정">수정</button>')
     +'<button data-a="cmp" title="'+(prev?'바로 앞 기록':'기본값')+'과 이 기록의 전체 설정을 비교 탭에서 보기">'+(prev?'앞 기록과 비교':'기본값과 비교')+'</button>'
-    +'<button data-a="load" title="이 기록 시점의 설정값 전체를 편집기로 불러오기 (되돌리기·저장용)">이 시점 값 열기</button><button data-a="del">삭제</button></span></div>';
+    +'<button data-a="load" title="이 기록 시점의 설정값 전체를 편집기로 불러오기 (되돌리기·저장용)">이 시점 값 열기</button><button data-a="del">삭제</button></span>';
+  if(ed)h+='<div class="hrow hdrow edrow"><label>날짜 <input type="datetime-local" class="ed-date" value="'+esc(e.date||'')+'"></label><span class="hdopts">'+hEntDates(e).opts.map((o,i)=>'<button data-a="dt" data-i="'+i+'">'+esc(o.l)+'</button>').join('')+'</span>'+ca+'</div><input type="text" class="ed-title" value="'+esc(e.title||'')+'" placeholder="한 줄 요약 (비우면 자동: '+esc(e.base?'시작점':hAuto(e.changes))+')">';
+  else h+='<span class="hdt">'+esc(hFmt(e.date))+'</span>'+(e.base&&(e.title||'').trim()?'<span class="stb same">시작점</span>':'')+'<b class="htt'+((e.title||'').trim()?'':' auto')+'">'+esc(hTitleOf(e))+'</b>';
+  h+=ed?'</div>':ca+'</div>';
   if(e.src)h+='<div class="hsrc">파일 '+esc(e.src)+'</div>';
   if(ed)h+='<textarea class="ed-memo" rows="2" placeholder="전체 메모">'+esc(e.memo||'')+'</textarea>';
   else if((e.memo||'').trim())h+='<div class="hmemo">'+esc(e.memo)+'</div>';
