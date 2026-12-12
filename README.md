@@ -1,6 +1,6 @@
-# carrotpilot-wiki-index
+# carrotpilot 설정 편집기 (carrotpilot-params-editor)
 
-[ajouatom/openpilot](https://github.com/ajouatom/openpilot) (carrotpilot) 위키 722문서·232설정을 한 화면에서 찾아보는 **단일 HTML 문서 지도**.
+carrotpilot 설정(params_backup JSON)을 불러와 보고·편집·비교하고, 위키 722문서·232설정을 함께 찾아보는 **단일 HTML 도구**. 위키 출처: [ajouatom/openpilot](https://github.com/ajouatom/openpilot).
 빌드·설치 없이 `index.html` 하나로 동작합니다 (markdown 렌더러 `marked` 내장, 외부 CDN 없음).
 
 ## 사용법
