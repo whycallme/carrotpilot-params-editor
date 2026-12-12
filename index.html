@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>carrotpilot 설정 편집기</title>
+<title>carrotpilot Wiki 문서 지도</title>
 <style>
 :root{--line:#e3e7ec;--ink:#1d2733;--mut:#6b7787;--orange:#f2761b;--navy:#16283e;--bg:#f6f8fa;--side-w:36%}
 *{box-sizing:border-box}
@@ -155,7 +155,8 @@ textarea:focus,.hform input:focus,.hent input:focus{outline:2px solid #f6b27a;bo
 .hent.flash{animation:hflash 1.6s ease-out}
 @keyframes hflash{0%{box-shadow:0 0 0 4px #f6b27a}100%{box-shadow:0 0 0 0 transparent}}
 .heh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
-.heh .ed-title{flex:1;min-width:220px}
+.heh .ed-title{flex:1 1 100%;min-width:220px}
+.heh .edrow{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px}
 .hdt{font-weight:700;color:var(--navy);white-space:nowrap}
 .htt.auto{font-weight:400;color:#5b6675}
 .hcnt{font-size:11px;color:#5b6675;background:#eef1f5;border-radius:8px;padding:0 7px;white-space:nowrap}
@@ -933,7 +934,7 @@ function hDiff(base,data){
 }
 function hPending(){const t=hTarget();if(!t)return null;const last=hLatest();return{t,last,base:!last,rows:hDiff(last?last.snap:null,t.data)};}
 function hMakeEntry(o){
-  const e={id:hId(),date:o.date||hLocal(),created:new Date().toISOString(),upd:Date.now(),title:(o.title||'').trim(),memo:(o.memo||'').trim(),src:o.src||'',base:!!o.base,
+  const e={id:hId(),date:o.date||hLocal(),created:new Date().toISOString(),upd:Date.now(),title:(o.title||'').trim(),memo:(o.memo||'').trim(),src:o.src||'',mtime:o.mtime>0?o.mtime:0,base:!!o.base,
     changes:o.rows.map(r=>{const c={p:r.p,memo:(o.items&&o.items[r.p]||'').trim()};if(r.a!==undefined)c.a=r.a;if(r.b!==undefined)c.b=r.b;return c;}),snap:hClone(o.snap)};
   H.entries.push(e);return e;
 }
@@ -944,7 +945,24 @@ function hRecord(){
   if(!pd.base&&!rows.length&&!title.trim()&&!memo.trim()){alert('기록할 변경이나 메모가 없습니다.');return;}
   const snap=hClone(pd.t.data);
   if(!pd.base)for(const r of pd.rows)if(skip.has(r.p)){if(r.a===undefined)delete snap[r.p];else snap[r.p]=r.a;}
-  const e=hMakeEntry({date:(document.getElementById('hdDate')||{}).value||hLocal(),title,memo,src:pd.t.name,base:pd.base,rows,items:d.items,snap});
+  const e=hMakeEntry({date:(document.getElementById('hdDate')||{}).value||hLocal(),title,memo,src:pd.t.name,base:pd.base,rows,items:d.items,snap,mtime:pd.t.mtime});
+  H.draft={};hJump=e.id;hPersist();renderHist();histBadge();
+}
+/* 마지막 기록에 합치기: 앞 기록 기준으로 변경분을 다시 계산해 마지막 기록을 갱신 (새 항목 안 만듦) */
+function hMergeLast(){
+  const pd=hPending();if(!pd||!pd.last)return;
+  const e=pd.last,asc=hSorted(),prev=asc[asc.length-2]||null;
+  const d=H.draft||{},skip=new Set(d.skip||[]),items=d.items||{};
+  const snap=hClone(pd.t.data);
+  for(const r of pd.rows)if(skip.has(r.p)){if(r.a===undefined)delete snap[r.p];else snap[r.p]=r.a;}
+  const rows=hDiff(prev?prev.snap:null,snap);
+  if(!confirm(hFmt(e.date)+' · '+hTitleOf(e)+'\n기록에 지금 변경을 합칩니다. (변경 '+e.changes.length+'개 → '+rows.length+'개)\n계속할까요?'))return;
+  const old=new Map(e.changes.map(c=>[c.p,c.memo||'']));
+  const title=((document.getElementById('hdTitle')||{}).value||'').trim(),memo=((document.getElementById('hdMemo')||{}).value||'').trim();
+  e.changes=rows.map(r=>{const c={p:r.p,memo:((items[r.p]||'').trim()||old.get(r.p)||'')};if(r.a!==undefined)c.a=r.a;if(r.b!==undefined)c.b=r.b;return c;});
+  e.snap=snap;e.src=pd.t.name;if(pd.t.mtime>0)e.mtime=pd.t.mtime;e.upd=Date.now();
+  if(title)e.title=title;
+  if(memo)e.memo=((e.memo||'').trim()?e.memo.trim()+'\n':'')+memo;
   H.draft={};hJump=e.id;hPersist();renderHist();histBadge();
 }
 function histBadge(){
@@ -1006,7 +1024,7 @@ function hPendingBox(){
   }else h+='<p class="muted">마지막 기록 이후 바뀐 설정이 없습니다. 주행 소감처럼 메모만 남길 수도 있습니다.</p>';
   h+='<div class="hform"><div class="hrow hdrow"><label>날짜 <input type="datetime-local" id="hdDate"></label><span class="hdsrc" id="hdSrc"></span><span class="hdopts" id="hdOpts"></span></div><div class="hrow"><input id="hdTitle" type="text" placeholder="한 줄 요약 (비우면 자동: '+esc(pd.base?'시작점':hAuto(rows.filter(r=>!skip.has(r.p))))+')"></div>'
     +'<textarea id="hdMemo" rows="3" placeholder="전체 메모: 바꾼 이유, 어떤 상황에서 불편했는지, 주행해 본 느낌, 다음에 확인할 것"></textarea>'
-    +'<div class="czb"><button id="hdSave" class="pri"></button><button id="hdClear">메모 비우기</button></div></div>';
+    +'<div class="czb"><button id="hdSave" class="pri"></button>'+(pd.last?'<button id="hdMerge" title="새 기록을 만들지 않고, 마지막 기록에 지금 변경을 추가·갱신합니다 (날짜는 유지)">마지막 기록에 합치기</button>':'')+'<button id="hdClear">메모 비우기</button></div></div>';
   box.innerHTML=h;
   const $=s=>box.querySelector(s);
   const dk=pd.t.name+'|'+pd.t.mtime,ds=hDates(pd.t.name,pd.t.mtime,pd.t.edited);
@@ -1025,13 +1043,15 @@ function hPendingBox(){
   box.querySelectorAll('.hinc').forEach(c=>c.onchange=()=>{const p=c.closest('tr').dataset.p;if(c.checked)skip.delete(p);else skip.add(p);c.closest('tr').classList.toggle('skip',!c.checked);d.skip=[...skip];hPersist(false);upd();});
   if($('#hAll'))$('#hAll').onchange=e=>{box.querySelectorAll('.hinc').forEach(c=>{c.checked=e.target.checked;c.closest('tr').classList.toggle('skip',!c.checked);});if(e.target.checked)skip.clear();else rows.forEach(r=>skip.add(r.p));d.skip=[...skip];hPersist(false);upd();};
   $('#hdSave').onclick=hRecord;
+  if($('#hdMerge'))$('#hdMerge').onclick=hMergeLast;
   $('#hdClear').onclick=()=>{if((d.title||d.memo||Object.values(items).some(Boolean))&&!confirm('작성 중인 메모를 모두 지울까요?'))return;H.draft={};hPersist(false);renderHist();};
   return box;
 }
+function hEntDates(e){const t=hTarget();return hDates(e.src,e.mtime||(t&&t.name===e.src?t.mtime:0),false);}
 function hEntryHTML(e,prev){
   const ed=hEdit.has(e.id),n=e.changes.length;
   let h='<div class="hent'+(e.base?' base':'')+(ed?' editing':'')+'" id="he-'+esc(e.id)+'" data-id="'+esc(e.id)+'"><div class="heh">';
-  if(ed)h+='<input type="datetime-local" class="ed-date" value="'+esc(e.date||'')+'"><input type="text" class="ed-title" value="'+esc(e.title||'')+'" placeholder="한 줄 요약 (비우면 자동: '+esc(e.base?'시작점':hAuto(e.changes))+')">';
+  if(ed)h+='<div class="hrow hdrow edrow"><label>날짜 <input type="datetime-local" class="ed-date" value="'+esc(e.date||'')+'"></label><span class="hdopts">'+hEntDates(e).opts.map((o,i)=>'<button data-a="dt" data-i="'+i+'">'+esc(o.l)+'</button>').join('')+'</span></div><input type="text" class="ed-title" value="'+esc(e.title||'')+'" placeholder="한 줄 요약 (비우면 자동: '+esc(e.base?'시작점':hAuto(e.changes))+')">';
   else h+='<span class="hdt">'+esc(hFmt(e.date))+'</span>'+(e.base&&(e.title||'').trim()?'<span class="stb same">시작점</span>':'')+'<b class="htt'+((e.title||'').trim()?'':' auto')+'">'+esc(hTitleOf(e))+'</b>';
   h+='<span class="hcnt">'+(e.base?'기본값과 다름 ':'변경 ')+n+'</span><span class="hact">'
     +(ed?'<button data-a="done" class="pri">완료</button>':'<button data-a="edit" title="날짜·요약·메모 수정">수정</button>')
@@ -1064,6 +1084,7 @@ function hEntryEvents(el){
       case'edit':hEdit.add(id);hList();break;
       case'done':hEdit.delete(id);hList();histBadge();break;
       case'more':hOpen.add(id);hList();break;
+      case'dt':{const o=hEntDates(e).opts[+b.dataset.i];e.date=o.k==='now'?hLocal():o.v;e.upd=Date.now();hPersist();hList();break;}
       case'del':
         if(!confirm(hFmt(e.date)+' 기록을 삭제할까요?'+(e===asc[asc.length-1]?'\n삭제하면 그 앞 기록이 다음 비교의 기준이 됩니다.':'')))return;
         H.entries=H.entries.filter(x=>x!==e);(H.deleted||(H.deleted=[])).push(id);hPersist();renderHist();histBadge();break;
