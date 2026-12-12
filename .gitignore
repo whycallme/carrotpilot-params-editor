@@ -2,3 +2,5 @@
 *.tmp
 .DS_Store
 Thumbs.db
+params_backup*.json
+carrotpilot_settings_history*.json
