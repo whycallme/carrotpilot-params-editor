@@ -8,13 +8,17 @@
 :root{--line:#e3e7ec;--ink:#1d2733;--mut:#6b7787;--orange:#f2761b;--navy:#16283e;--bg:#f6f8fa;--side-w:36%}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font:12.5px/1.55 -apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Microsoft YaHei",Segoe UI,sans-serif;color:var(--ink);background:#fff;display:grid;grid-template-rows:42px 1fr;overflow:hidden}
+body{font:12.5px/1.55 -apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Microsoft YaHei",Segoe UI,sans-serif;color:var(--ink);background:#fff;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
 a{color:inherit}
-.bar{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--navy);color:#fff}
+.bar{display:flex;flex-direction:column;gap:5px;padding:6px 14px;background:var(--navy);color:#fff}
+.bar .row{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0}
+.bar .grp{display:flex;align-items:center;gap:5px}
+.bar .sp{flex:1}
+.bar .sep{width:1px;height:16px;background:#496587;margin:0 4px}
 .bar b{font-size:14px;white-space:nowrap}
 .bar b span{color:#ffab5e}
 .bar .meta{color:#aebfd2;font-size:11px;white-space:nowrap}
-#q{flex:1;max-width:420px;padding:5px 10px;border:1px solid #47617e;border-radius:6px;background:#fff;color:#111;outline:none;font-size:12.5px}
+#q{flex:1 1 150px;min-width:100px;max-width:360px;padding:5px 10px;border:1px solid #47617e;border-radius:6px;background:#fff;color:#111;outline:none;font-size:12.5px}
 #q:focus{box-shadow:0 0 0 2px #ffab5e}
 .bar button{background:#29425f;border:1px solid #496587;color:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:11.5px}
 .bar button:hover{background:#3a5b81}
@@ -67,15 +71,15 @@ code{font:10.5px ui-monospace,Consolas,monospace;color:#9a6528;background:#fff4e
 .doc img{max-width:100%}
 .doc a{color:#1b62c4}
 .no{color:var(--mut);padding:10px}
-@media(max-width:760px){.layout{grid-template-columns:1fr;grid-template-rows:42vh 1fr}.divider{display:none}.side{border-right:0;border-bottom:1px solid var(--line)}.bar .meta{display:none}}
+@media(max-width:760px){.layout{grid-template-columns:1fr;grid-template-rows:42vh 1fr}.divider{display:none}.side{border-right:0;border-bottom:1px solid var(--line)}.bar .meta{display:none}.bar .row{flex-wrap:wrap}}
 
 .lv{margin-left:auto;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:10.5px ui-monospace,Consolas,monospace;color:#1b62c4;background:#eef4fd;border-radius:3px;padding:0 5px}.lv.dv{color:#8895a5;background:#f1f3f6}
 .mk{display:inline-block;width:11px;flex:none;text-align:center;font-size:10px;line-height:1}
 .mk.d.on{color:#f2761b}.mk.e.on{color:#1b62c4}
 .agg{display:inline-flex;gap:5px;font-size:10px;font-weight:600}.agg .ad{color:#f2761b;font-style:normal}.agg .ae{color:#1b62c4;font-style:normal}
 .bar button.pk{background:#f2761b;border-color:#f2761b;font-weight:700}.bar button.pk:hover{background:#ff8a35}
-.bar .fn{color:#ffd9b3;font-size:11px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
-body.dropping::after{content:attr(data-drop);position:fixed;inset:42px 0 0 0;background:rgba(242,118,27,.15);border:3px dashed var(--orange);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#a25000;z-index:50;pointer-events:none}
+.bar .fn{color:#ffd9b3;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .fn:empty{display:none}
+body.dropping::after{content:attr(data-drop);position:fixed;inset:64px 0 0 0;background:rgba(242,118,27,.15);border:3px dashed var(--orange);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#a25000;z-index:50;pointer-events:none}
 .pp{margin:12px 0 16px;padding:10px 12px;border:1px solid #f0cfa8;border-left:4px solid var(--orange);border-radius:6px;background:#fffaf3}
 .pp .pr1{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .pp .pl{font-weight:700;color:#7a4300}
@@ -198,11 +202,16 @@ a.hchip:hover{border-color:var(--orange);background:#fff1e4}
 </head>
 <body>
 <div class="bar">
-<b>carrotpilot <span>설정 편집기</span></b>
-<span class="meta">722문서 · 232설정</span><button id="openBtn" class="pk" title="당근에서 내보낸 params_backup .json 열기 (파일을 창에 끌어놓아도 됩니다)">설정 JSON 열기</button><button id="saveBtn" class="pk" disabled>JSON 저장</button><button id="cmpBtn" title="두 설정 JSON 파일 비교 · 설정 변경 기록과 요약">비교·기록<i id="hBadge" class="hbdg" hidden></i></button><span class="fn" id="fname"></span>
-<button id="warnBtn" title="사용 전 주의사항 다시 보기">⚠ 주의사항</button>
+<div class="row">
+<b>carrotpilot <span>설정 편집기</span></b><span class="meta">722문서 · 232설정</span><span class="sep"></span>
+<div class="grp"><button id="openBtn" class="pk" title="당근에서 내보낸 params_backup .json 열기 (파일을 창에 끌어놓아도 됩니다)">설정 JSON 열기</button><button id="saveBtn" class="pk" disabled>JSON 저장</button><button id="cmpBtn" title="두 설정 JSON 파일 비교 · 설정 변경 기록과 요약">비교·기록<i id="hBadge" class="hbdg" hidden></i></button></div><span class="sep"></span>
 <input id="q" type="search" placeholder="제목·파라미터 검색" autocomplete="off">
-<button id="collapse">모두접기</button><button id="expand">모두펴기</button><button id="favFilter">★만 보기</button><button id="fltD" title="기본값과 다른 설정만">● 기본값과 다름</button><button id="fltE" title="불러온 값에서 수정한 설정만">◆ 수정됨</button><input id="fileIn" type="file" accept=".json,application/json" hidden>
+<div class="grp"><button id="collapse">모두접기</button><button id="expand">모두펴기</button></div><span class="sep"></span>
+<div class="grp"><button id="favFilter">★만 보기</button><button id="fltD" title="기본값과 다른 설정만">● 기본값과 다름</button><button id="fltE" title="불러온 값에서 수정한 설정만">◆ 수정됨</button></div>
+<button id="warnBtn" title="사용 전 주의사항 다시 보기" style="margin-left:auto">⚠ 주의사항</button>
+<input id="fileIn" type="file" accept=".json,application/json" hidden>
+</div>
+<div class="fn" id="fname"></div>
 </div>
 <div class="layout">
 <div class="side"><div class="tip">항목을 누르면 오른쪽에 위키 원문이 표시됩니다. 설정 JSON을 열면 <span style="color:#f2761b">●</span> 기본값과 다른 설정, <span style="color:#1b62c4">◆</span> 불러온 값에서 수정한 설정이 표시됩니다. 두 파일 비교와 설정 변경 기록은 <b>비교·기록</b>에서 볼 수 있습니다.</div>
