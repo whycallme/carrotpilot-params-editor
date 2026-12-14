@@ -1,5 +1,14 @@
 # Change Log
 
+## v1.3 (2026-12-14)
+
+### ✨ New Features
+- **문서 없는 설정값의 코드 기반 설명**: 위키 문서가 없는 28개 설정을 `common/params_keys.h`, `selfdrive/ui/layouts/settings/toggles.py`, `selfdrive/pandad/pandad.py`, `system/updated/updated.py`, `device_info.py` 등 carrot-web 코드에서 확인해 설명 페이지로 대체했다. 페이지 상단에 `위키 문서 없음` / `carrot-web 코드 기반` 배지를 표시하고, 저장 형식·코드 기본값·노출 위치·현재 파일 값·근거 경로를 보여 준 뒤 기존 설정 편집 패널을 그대로 쓴다.
+- **상단 표시**: 헤더에 `코드 설명 28`을 추가하고, 코드 기반 트리 항목에는 `코드` 태그를 붙였다.
+
+### 🔧 Improvements
+- **트리 위치**: Device 탭에 노출되는 5개(`LanguageSetting`, `OpenpilotEnabledToggle`, `DisengageOnAccelerator`, `IsMetric`, `LongitudinalPersonality`)는 새 `장치 설정(Device 탭)` 노드(`정보` 1 + `토글` 4)로 이동했다. 나머지 23개는 `웹 메뉴에 없음`에 모았고, 기존 `문서 없는 설정값` 노드는 제거했다. `전체 설정` 256, `웹 메뉴에 없음` 23, `사용 설명서` 270으로 맞춘다.
+
 ## v1.2 (2026-12-12)
 
 ### 🔧 Improvements

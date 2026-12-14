@@ -1,6 +1,6 @@
 # carrotpilot 설정 편집기 (carrotpilot-params-editor)
 
-carrotpilot 설정(params_backup JSON)을 불러와 보고·편집·비교하고, 위키 722문서·232설정을 함께 찾아보는 **단일 HTML 도구**. 위키 출처: [ajouatom/openpilot](https://github.com/ajouatom/openpilot).
+carrotpilot 설정(params_backup JSON)을 불러와 보고·편집·비교하고, 위키 722문서·260설정(위키 문서 232 + 코드 기반 28)을 함께 찾아보는 **단일 HTML 도구**. 위키 출처: [ajouatom/openpilot](https://github.com/ajouatom/openpilot).
 빌드·설치 없이 `index.html` 하나로 동작합니다 (markdown 렌더러 `marked` 내장, 외부 CDN 없음).
 
 ## 사용법
@@ -22,6 +22,14 @@ carrotpilot 설정(params_backup JSON)을 불러와 보고·편집·비교하고
 | ◆ 수정됨 | 불러온 값에서 수정한 설정만 표시 |
 
 가운데 구분선을 끌어 트리/본문 폭을 조절할 수 있다.
+
+### 문서 없는 설정값의 코드 기반 설명
+
+위키 문서가 없는 28개 설정은 `CODE_INFO`(index.html)에 코드 근거를 담고, `renderRaw()`가 문서 자리 대신 설명 페이지를 그립니다. 페이지 상단에 `위키 문서 없음` / `carrot-web 코드 기반` 배지를 표시하고, 저장 형식·코드 기본값·노출 위치·현재 파일 값·근거 경로를 보여 준 뒤 기존 설정 편집 패널을 붙입니다. 상단 바에는 `코드 설명 28`이 표시됩니다.
+
+- Device 탭에 노출되는 5개(`LanguageSetting`, `OpenpilotEnabledToggle`, `DisengageOnAccelerator`, `IsMetric`, `LongitudinalPersonality`)는 `장치 설정(Device 탭)` → `정보`/`토글`에 있습니다.
+- 나머지 23개는 `웹 메뉴에 없음`에 있습니다. 이 노드는 `sync_tree.py`가 `carrot_settings.json` menu 밖의 항목으로 다시 채웁니다.
+- 기존 `문서 없는 설정값` 노드는 제거했습니다.
 
 ## 데이터 저장
 
