@@ -23,13 +23,18 @@ carrotpilot 설정(params_backup JSON)을 불러와 보고·편집·비교하고
 
 가운데 구분선을 끌어 트리/본문 폭을 조절할 수 있다.
 
+### 당근웹 설정창 설명 반영
+
+`carrot_settings.json`의 `title`/`descr`을 `WEBDESC`(index.html)로 내장해, CarrotPilot 232개 설정 페이지 상단에 “당근웹 설정창” 패널을 추가합니다. 제목·설명·기본값/범위를 보여 주고, `descr`이 비어 있는 9개는 “당근웹 설정창에 설명이 없습니다.”로 표시합니다. 28개 RAW 페이지는 `renderRaw()`의 `당근웹 설정창` 행에서 Device 탭 5개는 “Device 탭에 표시됨”, 23개는 “표시되지 않음(내부)”을 명시합니다.
+
 ### 문서 없는 설정값의 코드 기반 설명
 
 위키 문서가 없는 28개 설정은 `CODE_INFO`(index.html)에 코드 근거를 담고, `renderRaw()`가 문서 자리 대신 설명 페이지를 그립니다. 페이지 상단에 `위키 문서 없음` / `carrot-web 코드 기반` 배지를 표시하고, 저장 형식·코드 기본값·노출 위치·현재 파일 값·근거 경로를 보여 준 뒤 기존 설정 편집 패널을 붙입니다. 상단 바에는 `코드 설명 28`이 표시됩니다.
 
-- Device 탭에 노출되는 5개(`LanguageSetting`, `OpenpilotEnabledToggle`, `DisengageOnAccelerator`, `IsMetric`, `LongitudinalPersonality`)는 `장치 설정(Device 탭)` → `정보`/`토글`에 있습니다.
-- 나머지 23개는 `웹 메뉴에 없음`에 있습니다. 이 노드는 `sync_tree.py`가 `carrot_settings.json` menu 밖의 항목으로 다시 채웁니다.
-- 기존 `문서 없는 설정값` 노드는 제거했습니다.
+- Device 탭에 노출되는 5개(`LanguageSetting`, `OpenpilotEnabledToggle`, `DisengageOnAccelerator`, `IsMetric`, `LongitudinalPersonality`)는 `당근웹 설정 > Device` → `정보`/`토글`에 있습니다. Device 탭은 정보/네트워크/토글/소프트웨어/개발자 5개 그룹으로 표시되며, 이 28개 문서에 해당하는 항목만 잎으로 둡니다(나머지 그룹은 0/안내).
+- 나머지 23개는 `당근웹 설정 > CarrotPilot` 안의 `웹 메뉴에 없음`에 있습니다. 이 노드는 `sync_tree.py`가 `carrot_settings.json` menu 밖의 항목으로 다시 채웁니다.
+- 기존 `문서 없는 설정값`, 최상위 `장치 설정(Device 탭)`, `설정 이해하기`/`전체 설정` 노드는 제거했습니다.
+- 현재 집계: `사용 설명서` 275, `당근웹 설정` 266(설명서 5 + CarrotPilot 256 + Device 5), `CarrotPilot` 256, `Device` 5(정보 1 + 토글 4). 헤더는 `722문서 · 260설정 · 코드 설명 28`.
 
 ## 데이터 저장
 
