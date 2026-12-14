@@ -69,6 +69,7 @@ code{font:10.5px ui-monospace,Consolas,monospace;color:#9a6528;background:#fff4e
 .no{color:var(--mut);padding:10px}
 @media(max-width:760px){.layout{grid-template-columns:1fr;grid-template-rows:42vh 1fr}.divider{display:none}.side{border-right:0;border-bottom:1px solid var(--line)}.bar .meta{display:none}}
 
+.lv{margin-left:auto;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:10.5px ui-monospace,Consolas,monospace;color:#1b62c4;background:#eef4fd;border-radius:3px;padding:0 5px}.lv.dv{color:#8895a5;background:#f1f3f6}
 .mk{display:inline-block;width:11px;flex:none;text-align:center;font-size:10px;line-height:1}
 .mk.d.on{color:#f2761b}.mk.e.on{color:#1b62c4}
 .agg{display:inline-flex;gap:5px;font-size:10px;font-weight:600}.agg .ad{color:#f2761b;font-style:normal}.agg .ae{color:#1b62c4;font-style:normal}
@@ -461,6 +462,9 @@ function refreshMarks(){
     const st=l.dataset.doc;if(!st||!paramOf(st))return;
     decorateLeaf(l);
     const d=isD(st),e=isE(st),dm=l.querySelector('.mk.d'),em=l.querySelector('.mk.e');
+    let lv=l.querySelector('.lv');if(!lv){lv=document.createElement('span');lv.className='lv';l.appendChild(lv);}
+    const v=cur?valOf(paramOf(st)):undefined,vs=v===undefined?'':String(v);
+    lv.textContent=vs;lv.title=vs?'현재 값: '+vs:'';lv.hidden=!vs;lv.classList.toggle('dv',!d);
     dm.classList.toggle('on',d);dm.textContent=d?'●':'';
     em.classList.toggle('on',e);em.textContent=e?'◆':'';
   });
