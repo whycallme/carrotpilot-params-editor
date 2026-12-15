@@ -36,9 +36,21 @@ carrotpilot 설정(params_backup JSON)을 불러와 보고·편집·비교하고
 위키 문서가 없는 28개 설정은 `CODE_INFO`(index.html)에 코드 근거를 담고, `renderRaw()`가 문서 자리 대신 설명 페이지를 그립니다. 페이지 상단에 `위키 문서 없음` / `carrot-web 코드 기반` 배지를 표시하고, 저장 형식·코드 기본값·노출 위치·현재 파일 값·근거 경로를 보여 준 뒤 기존 설정 편집 패널을 붙입니다. 상단 바에는 `코드 설명 28`이 표시됩니다.
 
 - Device 탭에 노출되는 5개(`LanguageSetting`, `OpenpilotEnabledToggle`, `DisengageOnAccelerator`, `IsMetric`, `LongitudinalPersonality`)는 `당근웹 설정 > Device` → `정보`/`토글`에 있습니다. Device 탭은 정보/네트워크/토글/소프트웨어/개발자 5개 그룹으로 표시되며, 이 28개 문서에 해당하는 항목만 잎으로 둡니다(나머지 그룹은 0/안내).
+- `Device` 트리의 5개 그룹(정보/네트워크/토글/소프트웨어/개발자)은 당근웹 Device 탭의 모든 항목으로 채워집니다(`DEV:` 잎). 항목을 누르면 설명 페이지가 열리고, 파라미터로 저장되는 항목은 `JSON 기록`, 실행 중 정보·동작 버튼·임시 값은 `JSON 설정에 기록되지 않는 참고 항목`으로 표시합니다. `Device 탭 전체 메뉴`(`DEVICE:`)는 전체 41개 항목을 한 페이지에 요약합니다.
 - 나머지 23개는 `당근웹 설정 > CarrotPilot` 안의 `웹 메뉴에 없음`에 있습니다. 이 노드는 `sync_tree.py`가 `carrot_settings.json` menu 밖의 항목으로 다시 채웁니다.
 - 기존 `문서 없는 설정값`, 최상위 `장치 설정(Device 탭)`, `설정 이해하기`/`전체 설정` 노드는 제거했습니다.
 - 현재 집계: `사용 설명서` 275, `당근웹 설정` 266(설명서 5 + CarrotPilot 256 + Device 5), `CarrotPilot` 256, `Device` 5(정보 1 + 토글 4). 헤더는 `722문서 · 260설정 · 코드 설명 28`.
+
+### 롱컨 전용 설정 표시
+
+비롱컨(순정 SCC) 차량에서는 효과가 없는 롱컨 전용 설정 14개에 `롱컨` 태그를 붙입니다. 항목의 `롱컨` 배지를 누르면 롱컨 항목만 필터되어 보이고(다시 누르면 해제), 설정 페이지 상단에도 같은 안내가 표시됩니다.
+
+- 주행튜닝 · 롱컨 PID: `LongTuningKpV`, `LongTuningKiV`, `LongTuningKf`, `StoppingAccel`, `VEgoStopping`, `LongActuatorDelay`
+- 당근크루즈 감속: `CarrotCruiseDecel`, `CarrotCruiseAtcDecel`
+- 정지·출발 · 신호정지: `StopDistanceCarrot`, `TrafficStopDistanceAdjust`, `AChangeCostStarting`, `TrafficLightDetectMode`
+- 소프트홀드: `AutoCruiseControl`(소프트홀드 기능만), `SoftHoldOnCancel`
+
+근거는 carrotpilot([ajouatom/openpilot](https://github.com/ajouatom/openpilot)) 코드와 위키이며, 판정 이유는 `index.html`의 `LONGCON` 데이터에 있다. 공짜 롱컨과 배선개조 롱컨 모두에 해당한다.
 
 ## 데이터 저장
 
