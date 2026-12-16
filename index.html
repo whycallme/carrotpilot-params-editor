@@ -468,6 +468,20 @@ async function openDoc(stem){
           if(wd)viewer.insertAdjacentHTML('beforeend',wd);
         }
       }catch(e){
+    const wp=paramOf(stem);
+    if(e.message==='404'&&wp){
+      viewer.innerHTML='<div class="rawbanner">'+
+        '<span class="rawbadge">위키 문서 없음</span>'+
+        '<span class="s">위키에 이 문서가 아직 없어 앱에 내장된 설정 정보를 표시합니다.</span>'+
+        '</div>'+
+        '<h1>'+esc(idx[stem]||stem)+'</h1>';
+      viewer.appendChild(buildPanel(wp));
+      viewer.insertAdjacentHTML('beforeend',sheetPanel(wp));
+      const wd=webDescPanel(wp);
+      if(wd)viewer.insertAdjacentHTML('beforeend',wd);
+      showLongNote(wp);
+      return;
+    }
     viewer.innerHTML='<span class="muted">문서를 불러오지 못했습니다. ('.concat(e.message,') GitHub 링크에서 확인해 주세요.</span>');
   }
 }
