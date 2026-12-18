@@ -1367,7 +1367,8 @@ function hMergeLast(){
   const snap=hClone(pd.t.data);
   for(const r of pd.rows)if(skip.has(r.p)){if(r.a===undefined)delete snap[r.p];else snap[r.p]=r.a;}
   const rows=hDiff(prev?prev.snap:null,snap);
-  if(!confirm(hFmt(e.date)+' · '+hTitleOf(e)+'\n기록에 지금 변경을 합칩니다. (변경 '+e.changes.length+'개 → '+rows.length+'개)\n계속할까요?'))return;
+  if(!confirm(hFmt(e.date)+' · '+hTitleOf(e)+'\n기록에 지금 변경을 합칩니다. (변경 '+e.changes.length+'개 → '+rows.length+'개)\n합친 뒤에는 그 기록의 [분리 (합치기 취소)] 버튼으로 되돌릴 수 있습니다.\n계속할까요?'))return;
+  (e._merges||(e._merges=[])).push({date:e.date,title:e.title,memo:e.memo,src:e.src,mtime:e.mtime,upd:e.upd,changes:hClone(e.changes),snap:hClone(e.snap)});
   const old=new Map(e.changes.map(c=>[c.p,c.memo||'']));
   const title=((document.getElementById('hdTitle')||{}).value||'').trim(),memo=((document.getElementById('hdMemo')||{}).value||'').trim();
   e.changes=rows.map(r=>{const c={p:r.p,memo:((items[r.p]||'').trim()||old.get(r.p)||'')};if(r.a!==undefined)c.a=r.a;if(r.b!==undefined)c.b=r.b;return c;});
@@ -1375,6 +1376,16 @@ function hMergeLast(){
   if(title)e.title=title;
   if(memo)e.memo=((e.memo||'').trim()?e.memo.trim()+'\n':'')+memo;
   H.draft={};hJump=e.id;hPersist();renderHist();histBadge();
+}
+/* 분리: 마지막 합치기를 취소하고 합치기 직전 상태로 되돌림 (되돌린 변경은 다시 '기록하지 않은 변경'으로 나타남) */
+function hUnmerge(e){
+  const stack=e&&e._merges;
+  if(!stack||!stack.length)return;
+  const prev=stack[stack.length-1];
+  if(!confirm(hFmt(e.date)+' · '+hTitleOf(e)+'\n이 기록을 합치기 직전 상태로 되돌립니다.\n합친 뒤에 이 기록을 직접 수정했다면 그 수정도 사라집니다. 계속할까요?'))return;
+  stack.pop();
+  Object.assign(e,prev);e.upd=Date.now();
+  hJump=e.id;hPersist();renderHist();histBadge();
 }
 function histBadge(){
   if(!hReady)return;
@@ -1435,7 +1446,7 @@ function hPendingBox(){
   }else h+='<p class="muted">마지막 기록 이후 바뀐 설정이 없습니다. 주행 소감처럼 메모만 남길 수도 있습니다.</p>';
   h+='<div class="hform"><div class="hrow hdrow"><label>날짜 <input type="datetime-local" id="hdDate"></label><span class="hdsrc" id="hdSrc"></span><span class="hdopts" id="hdOpts"></span></div><div class="hrow"><input id="hdTitle" type="text" placeholder="한 줄 요약 (비우면 자동: '+esc(pd.base?'시작점':hAuto(rows.filter(r=>!skip.has(r.p))))+')"></div>'
     +'<textarea id="hdMemo" rows="3" placeholder="전체 메모: 바꾼 이유, 어떤 상황에서 불편했는지, 주행해 본 느낌, 다음에 확인할 것"></textarea>'
-    +'<div class="czb"><button id="hdSave" class="pri"></button>'+(pd.last?'<button id="hdMerge" title="새 기록을 만들지 않고, 마지막 기록에 지금 변경을 추가·갱신합니다 (날짜는 유지)">마지막 기록에 합치기</button>':'')+'<button id="hdClear">메모 비우기</button></div></div>';
+    +'<div class="czb"><button id="hdSave" class="pri"></button>'+(pd.last?'<button id="hdMerge" title="새 기록을 만들지 않고, 마지막 기록에 지금 변경을 추가·갱신합니다 (날짜는 유지). 합친 뒤에도 그 기록의 [분리 (합치기 취소)]로 되돌릴 수 있습니다">마지막 기록에 합치기</button>':'')+'<button id="hdClear">메모 비우기</button></div></div>';
   box.innerHTML=h;
   const $=s=>box.querySelector(s);
   const dk=pd.t.name+'|'+pd.t.mtime,ds=hDates(pd.t.name,pd.t.mtime,pd.t.edited);
@@ -1466,7 +1477,9 @@ function hEntryHTML(e,prev){
   const ca='<span class="hcnt">'+(e.base?'기본값과 다름 ':'변경 ')+n+'</span><span class="hact">'
     +(ed?'<button data-a="done" class="pri">완료</button>':'<button data-a="edit" title="날짜·요약·메모 수정">수정</button>')
     +'<button data-a="cmp" title="'+(prev?'바로 앞 기록':'기본값')+'과 이 기록의 전체 설정을 비교 탭에서 보기">'+(prev?'앞 기록과 비교':'기본값과 비교')+'</button>'
-    +'<button data-a="load" title="이 기록 시점의 설정값 전체를 편집기로 불러오기 (되돌리기·저장용)">이 시점 값 열기</button><button data-a="del">삭제</button></span>';
+    +'<button data-a="load" title="이 기록 시점의 설정값 전체를 편집기로 불러오기 (되돌리기·저장용)">이 시점 값 열기</button>'
+    +((e._merges&&e._merges.length)?'<button data-a="unmerge" title="마지막 [합치기]를 취소하고 합치기 직전 기록으로 되돌립니다. 되돌린 변경은 다시 [기록하지 않은 변경]으로 나타납니다.">분리 (합치기 취소)</button>':'')
+    +'<button data-a="del">삭제</button></span>';
   if(ed)h+='<div class="hrow hdrow edrow"><label>날짜 <input type="datetime-local" class="ed-date" value="'+esc(e.date||'')+'"></label><span class="hdopts">'+hEntDates(e).opts.map((o,i)=>'<button data-a="dt" data-i="'+i+'">'+esc(o.l)+'</button>').join('')+'</span>'+ca+'</div><input type="text" class="ed-title" value="'+esc(e.title||'')+'" placeholder="한 줄 요약 (비우면 자동: '+esc(e.base?'시작점':hAuto(e.changes))+')">';
   else h+='<span class="hfold" data-a="fold" title="항목 상세 접기/펴기">'+(hFold.has(e.id)?'▸':'▾')+' <span class="hdt">'+esc(hFmt(e.date))+'</span>'+(e.base&&(e.title||'').trim()?'<span class="stb same">시작점</span>':'')+'<b class="htt'+((e.title||'').trim()?'':' auto')+'">'+esc(hTitleOf(e))+'</b></span>';
   h+=ed?'</div>':ca+'</div>';
@@ -1503,6 +1516,7 @@ function hEntryEvents(el){
         const nm='params_backup_'+(e.date||'').slice(2,16).replace(/[-:]/g,'').replace('T','_')+'.json';
         const before=loaded;loadText(JSON.stringify(e.snap),nm,-1);if(loaded!==before)alert('이 기록 시점의 설정값을 편집기로 불러왔습니다. JSON 저장으로 파일을 만들 수 있고, 마지막 기록과 다른 부분은 새 기록 대상으로 표시됩니다.');
         break;}
+      case'unmerge':hUnmerge(e);break;
       case'cmp':
         cmp.a=prev?{name:'기록 '+hFmt(prev.date)+' · '+hTitleOf(prev),data:prev.snap}:{name:'기본값',data:hClone(DEFAULTS)};
         cmp.b={name:'기록 '+hFmt(e.date)+' · '+hTitleOf(e),data:e.snap};cmp.flt='chg';cmpSave();openDoc(CMP_STEM);break;
