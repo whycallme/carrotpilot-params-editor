@@ -432,7 +432,12 @@ divider.addEventListener('pointerup',endDrag);
 divider.addEventListener('pointercancel',endDrag);
 function markActive(stem){
   document.querySelectorAll('.leaf.active').forEach(l=>l.classList.remove('active'));
-  document.querySelectorAll('.leaf').forEach(l=>{if(l.dataset.doc===stem)l.classList.add('active');});
+  document.querySelectorAll('.leaf').forEach(l=>{
+    if(l.dataset.doc!==stem)return;
+    l.classList.add('active');
+    for(let n=l.parentElement;n;n=n.parentElement){if(n.tagName==='DETAILS')n.open=true;}
+    if(l.closest('#tree'))l.scrollIntoView({block:'nearest'});
+  });
 }
 async function openDoc(stem){
   markActive(stem);
