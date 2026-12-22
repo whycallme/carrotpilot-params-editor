@@ -41,6 +41,7 @@ details[open]>summary .caret{transform:rotate(90deg)}
 .leafrow{display:flex;align-items:center;gap:2px}
 .leaf{flex:1;min-width:0;text-align:left;background:none;border:0;border-radius:4px;padding:3px 5px;margin:1px 0;cursor:pointer;color:var(--ink);font:inherit;display:flex;align-items:center;gap:6px}
 .leaf:hover{background:#fff1e4;color:#a25000}
+.leaf.active{background:#ffdfbe;color:#7a3b00;font-weight:650}
 .leaf .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 code{font:10.5px ui-monospace,Consolas,monospace;color:#9a6528;background:#fff4e8;border-radius:3px;padding:0 4px;white-space:nowrap}
 .ext{color:#9aa6b5;text-decoration:none;font-size:11px;padding:2px 4px}
@@ -400,6 +401,7 @@ function toggleFav(stem){
     if(b)star(b,favs.has(r.querySelector('.leaf').dataset.doc));
   });
   renderFavs();
+  markActive(curStem);
   if(favOnly)apply();
 }
 function renderFavs(){
@@ -428,7 +430,12 @@ function endDrag(){
 }
 divider.addEventListener('pointerup',endDrag);
 divider.addEventListener('pointercancel',endDrag);
+function markActive(stem){
+  document.querySelectorAll('.leaf.active').forEach(l=>l.classList.remove('active'));
+  document.querySelectorAll('.leaf').forEach(l=>{if(l.dataset.doc===stem)l.classList.add('active');});
+}
 async function openDoc(stem){
+  markActive(stem);
   if(stem in TOOLS){showTool(stem);return;}
   document.getElementById('origin').style.display='';document.getElementById('cmpBtn').classList.remove('active');
   document.getElementById('crumb').textContent=idx[stem]||stem;
@@ -1382,9 +1389,24 @@ function hUnmerge(e){
   const stack=e&&e._merges;
   if(!stack||!stack.length)return;
   const prev=stack[stack.length-1];
-  if(!confirm(hFmt(e.date)+' · '+hTitleOf(e)+'\n이 기록을 합치기 직전 상태로 되돌립니다.\n합친 뒤에 이 기록을 직접 수정했다면 그 수정도 사라집니다. 계속할까요?'))return;
+  if(!confirm(hFmt(e.date)+' · '+hTitleOf(e)+'\n이 기록을 합치기 직전 상태로 되돌립니다.\n합치며 넣은 메모는 버리지 않고 아래 [기록하지 않은 변경] 초안으로 되살립니다. (합친 뒤에 값을 직접 수정했다면 그 수정은 사라집니다) 계속할까요?'))return;
+  const mergedChanges=e.changes||[],mergedMemo=(e.memo||'').trim(),mergedTitle=(e.title||'').trim();
   stack.pop();
   Object.assign(e,prev);e.upd=Date.now();
+  /* 합치며 추가된 메모는 버리지 않고 초안으로 되돌려 '기록하지 않은 변경' 상자에 다시 표시 */
+  const d=H.draft||(H.draft={}),items=d.items||(d.items={});
+  const kept=new Map((e.changes||[]).map(c=>[c.p,(c.memo||'').trim()]));
+  for(const c of mergedChanges){
+    const m=(c.memo||'').trim();
+    if(m&&m!==(kept.get(c.p)||''))items[c.p]=m;
+  }
+  const oldMemo=(e.memo||'').trim();
+  if(mergedMemo&&mergedMemo!==oldMemo){
+    let add=mergedMemo;
+    if(oldMemo&&add.startsWith(oldMemo))add=add.slice(oldMemo.length).trim();
+    if(add)d.memo=((d.memo||'').trim()?d.memo.trim()+'\n':'')+add;
+  }
+  if(mergedTitle&&mergedTitle!==(e.title||'').trim())d.title=d.title||mergedTitle;
   hJump=e.id;hPersist();renderHist();histBadge();
 }
 function histBadge(){
