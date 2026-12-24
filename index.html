@@ -41,6 +41,7 @@ details[open]>summary .caret{transform:rotate(90deg)}
 .leafrow{display:flex;align-items:center;gap:2px}
 .leaf{flex:1;min-width:0;text-align:left;background:none;border:0;border-radius:4px;padding:3px 5px;margin:1px 0;cursor:pointer;color:var(--ink);font:inherit;display:flex;align-items:center;gap:6px}
 .leaf:hover{background:#fff1e4;color:#a25000}
+.leaf.hit{background:#fff3a8;box-shadow:inset 3px 0 0 #e6a800;font-weight:650}
 .leaf.active{background:#ffdfbe;color:#7a3b00;font-weight:650}
 .leaf .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 code{font:10.5px ui-monospace,Consolas,monospace;color:#9a6528;background:#fff4e8;border-radius:3px;padding:0 4px;white-space:nowrap}
@@ -511,7 +512,7 @@ document.addEventListener('click',e=>{
 let lcOnly=false;
 function apply(){
   const t=q.value.trim().toLowerCase();
-  document.querySelectorAll('.leaf').forEach(l=>{l.hidden=!!t&&!l.dataset.search.includes(t);});
+  document.querySelectorAll('.leaf').forEach(l=>{const m=!t||l.dataset.search.includes(t);l.hidden=!m;l.classList.toggle('hit',!!t&&m);});
   document.querySelectorAll('.leafrow').forEach(r=>{
     const l=r.querySelector('.leaf');
     r.hidden=(!!t&&!l.dataset.search.includes(t))||(favOnly&&!favs.has(l.dataset.doc))||(fltDon&&!isD(l.dataset.doc))||(fltEon&&!isE(l.dataset.doc))||(lcOnly&&!LONG_GROUP[paramOf(l.dataset.doc)]);
